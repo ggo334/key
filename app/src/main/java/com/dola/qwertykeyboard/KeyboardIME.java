@@ -33,6 +33,10 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
     private static final int KEY_MATH = -101;
     /** Custom key code for returning from math page to the symbol page. */
     private static final int KEY_TO_SYMBOLS = -102;
+    /** Hardware modifier keys emulated on the symbol page. */
+    private static final int KEY_ESC = -103;
+    private static final int KEY_CTRL = -104;
+    private static final int KEY_ALT = -105;
 
     private KeyboardView keyboardView;
     private Keyboard qwertyLower;
@@ -186,12 +190,16 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
         }
     }
 
-    private void sendEnter() {
+    private void sendHardwareKey(int keyCode) {
         InputConnection ic = getCurrentInputConnection();
         if (ic != null) {
-            ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
-            ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER));
+            ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
+            ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, keyCode));
         }
+    }
+
+    private void sendEnter() {
+        sendHardwareKey(KeyEvent.KEYCODE_ENTER);
     }
 
     // ---- KeyboardView.OnKeyboardActionListener ----
@@ -239,6 +247,18 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
                 closeEmojiPanel();
                 page = 1;
                 keyboardView.setKeyboard(symbols);
+                break;
+
+            case KEY_ESC:
+                sendHardwareKey(KeyEvent.KEYCODE_ESCAPE);
+                break;
+
+            case KEY_CTRL:
+                sendHardwareKey(KeyEvent.KEYCODE_CTRL_LEFT);
+                break;
+
+            case KEY_ALT:
+                sendHardwareKey(KeyEvent.KEYCODE_ALT_LEFT);
                 break;
 
             case KEY_EMOJI:
