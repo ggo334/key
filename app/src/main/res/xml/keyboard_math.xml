@@ -19,6 +19,14 @@
     <Key android:codes="8472" android:keyLabel="℘" />
   </Row>
   <Row>
+    <Key android:codes="8477" android:keyLabel="ℝ" />
+    <Key android:codes="8484" android:keyLabel="ℤ" />
+    <Key android:codes="8469" android:keyLabel="ℕ" />
+    <Key android:codes="8474" android:keyLabel="ℚ" />
+    <Key android:codes="8450" android:keyLabel="ℂ" />
+    <Key android:codes="8473" android:keyLabel="ℙ" />
+  </Row>
+  <Row>
     <Key android:codes="8465" android:keyLabel="ℑ" />
     <Key android:codes="8476" android:keyLabel="ℜ" />
     <Key android:codes="8709" android:keyLabel="∅" />
