@@ -5,6 +5,8 @@ import android.inputmethodservice.Keyboard;
 import android.inputmethodservice.KeyboardView;
 import android.os.Handler;
 import android.os.Looper;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,6 +19,7 @@ import android.widget.TextView;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -65,6 +68,10 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
     /** 0 = QWERTY letters, 1 = digits/symbols, 2 = math symbols. */
     private int page = 0;
     private boolean emojiOpen = false;
+
+    /** Sticky modifier state (used so Ctrl/Alt reach terminal apps as real meta keys). */
+    private boolean ctrlActive = false;
+    private boolean altActive = false;
 
     private final List<List<String>> categories = Arrays.asList(
             Arrays.asList(
@@ -314,6 +321,96 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
         sendHardwareKey(KeyEvent.KEYCODE_ENTER);
     }
 
+    /**
+     * Send a letter/digit key while sticky Ctrl/Alt meta state is held, so terminal
+     * apps (e.g. Termux) receive Ctrl+C, Alt+X style shortcuts instead of plain text.
+     */
+    private void sendModifiedKey(char ch) {
+        int meta = 0;
+        if (ctrlActive) meta |= KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON;
+        if (altActive) meta |= KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON;
+        int keyCode = charToKeyCode(Character.toLowerCase(ch));
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || keyCode < 0) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        ic.sendKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0, meta));
+        ic.sendKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0, meta));
+        ctrlActive = false;
+        altActive = false;
+        applyModifierVisuals();
+    }
+
+    private static int charToKeyCode(char c) {
+        if (c >= 'a' && c <= 'z') return KeyEvent.KEYCODE_A + (c - 'a');
+        if (c >= 'A' && c <= 'Z') return KeyEvent.KEYCODE_A + (c - 'A');
+        if (c >= '0' && c <= '9') return KeyEvent.KEYCODE_0 + (c - '0');
+        return -1;
+    }
+
+    private void toggleModifier(int code) {
+        if (code == KEY_CTRL) ctrlActive = !ctrlActive;
+        if (code == KEY_ALT) altActive = !altActive;
+        applyModifierVisuals();
+    }
+
+    private void resetModifiers() {
+        ctrlActive = false;
+        altActive = false;
+        applyModifierVisuals();
+    }
+
+    /** Paint active Ctrl/Alt green; fall back to a green dot in the label if the
+     *  framework Key exposes no background field. */
+    private void applyModifierVisuals() {
+        if (keyboardView == null || keyboardView.getKeyboard() == null) return;
+        for (Keyboard.Key k : keyboardView.getKeyboard().getKeys()) {
+            if (k.codes == null || k.codes.length == 0) continue;
+            int code = k.codes[0];
+            if (code != KEY_CTRL && code != KEY_ALT) continue;
+            boolean active = (code == KEY_CTRL) ? ctrlActive : altActive;
+            Drawable bg = active
+                    ? new ColorDrawable(0xFF1B5E20)
+                    : null;
+            if (!setKeyBackground(k, bg)) {
+                k.label = active
+                        ? (code == KEY_CTRL ? "🟢Ctrl" : "🟢Alt")
+                        : (code == KEY_CTRL ? "Ctrl" : "Alt");
+            }
+        }
+        keyboardView.invalidate();
+    }
+
+    private boolean setKeyBackground(Keyboard.Key key, Drawable drawable) {
+        try {
+            for (Field f : Keyboard.Key.class.getDeclaredFields()) {
+                if (Drawable.class.isAssignableFrom(f.getType())
+                        && f.getName().toLowerCase().contains("background")) {
+                    f.setAccessible(true);
+                    f.set(key, drawable);
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    /** Brief green flash for the Esc key when tapped. */
+    private void flashEscKey() {
+        if (keyboardView == null || keyboardView.getKeyboard() == null) return;
+        for (Keyboard.Key k : keyboardView.getKeyboard().getKeys()) {
+            if (k.codes != null && k.codes.length > 0 && k.codes[0] == KEY_ESC) {
+                setKeyBackground(k, new ColorDrawable(0xFF1B5E20));
+                keyboardView.invalidate();
+                mainHandler.postDelayed(() -> {
+                    setKeyBackground(k, null);
+                    keyboardView.invalidate();
+                }, 220);
+                break;
+            }
+        }
+    }
+
     // ---- KeyboardView.OnKeyboardActionListener ----
 
     @Override
@@ -338,39 +435,45 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
                 if (page != 0) break;
                 isShift = !isShift;
                 keyboardView.setKeyboard(isShift ? qwertyUpper : qwertyLower);
+                applyModifierVisuals();
                 break;
 
             case Keyboard.KEYCODE_MODE_CHANGE:
                 closeEmojiPanel();
+                resetModifiers();
                 // Toggle between QWERTY letters and the digits/symbols page.
                 page = (page == 0) ? 1 : 0;
                 keyboardView.setKeyboard(page == 1
                         ? symbols
                         : (isShift ? qwertyUpper : qwertyLower));
+                applyModifierVisuals();
                 break;
 
             case KEY_MATH:
                 closeEmojiPanel();
+                resetModifiers();
                 page = 2;
                 keyboardView.setKeyboard(math);
                 break;
 
             case KEY_TO_SYMBOLS:
                 closeEmojiPanel();
+                resetModifiers();
                 page = 1;
                 keyboardView.setKeyboard(symbols);
                 break;
 
             case KEY_ESC:
+                flashEscKey();
                 sendHardwareKey(KeyEvent.KEYCODE_ESCAPE);
                 break;
 
             case KEY_CTRL:
-                sendHardwareKey(KeyEvent.KEYCODE_CTRL_LEFT);
+                toggleModifier(KEY_CTRL);
                 break;
 
             case KEY_ALT:
-                sendHardwareKey(KeyEvent.KEYCODE_ALT_LEFT);
+                toggleModifier(KEY_ALT);
                 break;
 
             case KEY_EMOJI:
@@ -389,6 +492,11 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
             default:
                 if (primaryCode >= 0) {
                     char ch = (char) primaryCode;
+                    if ((ctrlActive || altActive) && charToKeyCode(ch) >= 0) {
+                        // Sticky Ctrl/Alt: send a meta-modified key to terminal apps.
+                        sendModifiedKey(ch);
+                        break;
+                    }
                     if (page == 0 && isShift) {
                         ch = Character.toUpperCase(ch);
                     }

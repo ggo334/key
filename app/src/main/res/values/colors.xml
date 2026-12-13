@@ -6,4 +6,6 @@
     <color name="key_text_shadow">#000000</color>
     <color name="keyboard_bg">#202124</color>
     <color name="accent">#03A9F4</color>
+    <color name="key_pressed_green">#2E9E44</color>
+    <color name="key_active_green">#1B5E20</color>
 </resources>
