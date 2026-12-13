@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+env:
+  ANDROID_SDK_ROOT: ${{ github.workspace }}/android-sdk
+  ANDROID_HOME: ${{ github.workspace }}/android-sdk
+
 jobs:
   build:
     name: Assemble debug APK
@@ -25,13 +29,16 @@ jobs:
           distribution: temurin
           java-version: '11'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install platform 33 and build-tools 33.0.2
+      - name: Install Android SDK (cmdline-tools 9.0, platform 33, build-tools 33.0.2)
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-33" "build-tools;33.0.2"
+          mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+          cd "$ANDROID_SDK_ROOT/cmdline-tools"
+          curl -sSL -o clt.zip https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip
+          unzip -q clt.zip
+          rm -rf latest
+          mv cmdline-tools latest
+          yes | latest/bin/sdkmanager --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null
+          latest/bin/sdkmanager --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
 
       - name: Cache Gradle
         uses: actions/cache@v4
