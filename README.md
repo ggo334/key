@@ -15,6 +15,8 @@ be selected as the **default keyboard** system-wide.
 - Math symbol page (key `∑` on the symbol page): Greek/constants, arithmetic, relations
   (`≠ ≈ ≤ ≥ ∈ ⊆ ⇒ → …`), set theory, logic, brackets and operators
 - Emoji panel with 5 categories: Smileys, Gestures, Animals, Hearts & Symbols, Objects
+- Indonesian word prediction strip: up to 6 suggestions above the keyboard from a
+  bundled ~32k-word dictionary; tap a chip to replace the word being typed
 - Backspace, space, enter keys
 - Works in every app that accepts text (messengers, browser, notes, etc.)
 - Zero third-party dependencies (framework `Keyboard` / `KeyboardView` only)

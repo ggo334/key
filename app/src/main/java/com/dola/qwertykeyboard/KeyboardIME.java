@@ -3,6 +3,8 @@ package com.dola.qwertykeyboard;
 import android.inputmethodservice.InputMethodService;
 import android.inputmethodservice.Keyboard;
 import android.inputmethodservice.KeyboardView;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,6 +15,8 @@ import android.widget.GridView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -50,6 +54,12 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
     private LinearLayout categoryRow;
     private ArrayAdapter<String> emojiAdapter;
     private final List<String> emojis = new ArrayList<>();
+
+    // Indonesian word prediction strip
+    private WordPredictor predictor;
+    private View suggestStrip;
+    private LinearLayout suggestRow;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private boolean isShift = false;
     /** 0 = QWERTY letters, 1 = digits/symbols, 2 = math symbols. */
@@ -113,6 +123,10 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
         emojiGrid = rootView.findViewById(R.id.emojiGrid);
         categoryRow = rootView.findViewById(R.id.categoryRow);
 
+        suggestStrip = rootView.findViewById(R.id.suggestStrip);
+        suggestRow = rootView.findViewById(R.id.suggestRow);
+        loadDictionaryAsync();
+
         emojiAdapter = new ArrayAdapter<>(this, R.layout.emoji_item, R.id.emojiText, emojis);
         emojiGrid.setAdapter(emojiAdapter);
         emojiGrid.setOnItemClickListener((parent, view, position, id) ->
@@ -150,7 +164,10 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
 
         btnAbc.setOnClickListener(v -> closeEmojiPanel());
         btnBackspace.setOnClickListener(v -> deleteOne());
-        btnSpace.setOnClickListener(v -> commit(" "));
+        btnSpace.setOnClickListener(v -> {
+            commit(" ");
+            hideSuggestions();
+        });
         btnEnter.setOnClickListener(v -> sendEnter());
     }
 
@@ -167,6 +184,7 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
             emojiOpen = true;
             emojiPanel.setVisibility(View.VISIBLE);
             keyboardView.setVisibility(View.GONE);
+            hideSuggestions();
         }
     }
 
@@ -188,6 +206,100 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
         if (ic != null) {
             ic.deleteSurroundingText(1, 0);
         }
+        refreshSuggestions();
+    }
+
+    private void loadDictionaryAsync() {
+        new Thread(() -> {
+            WordPredictor p = new WordPredictor();
+            try (BufferedReader br = new BufferedReader(
+                    new InputStreamReader(getAssets().open("words-id.txt"), "UTF-8"))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    String w = line.trim();
+                    if (!w.isEmpty()) {
+                        p.add(w);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            predictor = p;
+        }, "dict-loader").start();
+    }
+
+    private void refreshSuggestions() {
+        if (predictor == null || suggestRow == null) return;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) {
+            hideSuggestions();
+            return;
+        }
+        CharSequence before = ic.getTextBeforeCursor(80, 0);
+        if (before == null) {
+            hideSuggestions();
+            return;
+        }
+        String word = trailingWord(before);
+        if (word.length() < 1) {
+            hideSuggestions();
+            return;
+        }
+        List<String> words = predictor.suggest(word.toLowerCase(), 6);
+        mainHandler.post(() -> renderChips(words));
+    }
+
+    private String trailingWord(CharSequence s) {
+        StringBuilder b = new StringBuilder();
+        for (int i = s.length() - 1; i >= 0; i--) {
+            char c = s.charAt(i);
+            if (Character.isLetter(c)) {
+                b.append(c);
+            } else {
+                break;
+            }
+        }
+        return b.reverse().toString();
+    }
+
+    private void renderChips(List<String> words) {
+        suggestRow.removeAllViews();
+        if (words.isEmpty()) {
+            hideSuggestions();
+            return;
+        }
+        suggestStrip.setVisibility(View.VISIBLE);
+        for (String w : words) {
+            TextView chip = (TextView) View.inflate(this, R.layout.suggestion_chip, null);
+            chip.setText(w);
+            chip.setOnClickListener(v -> applySuggestion(w));
+            suggestRow.addView(chip);
+        }
+    }
+
+    private void hideSuggestions() {
+        if (suggestStrip != null) {
+            suggestStrip.setVisibility(View.GONE);
+        }
+        if (suggestRow != null) {
+            suggestRow.removeAllViews();
+        }
+    }
+
+    private void applySuggestion(String word) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        CharSequence before = ic.getTextBeforeCursor(80, 0);
+        if (before == null) return;
+        int len = 0;
+        while (len < before.length()
+                && Character.isLetter(before.charAt(before.length() - 1 - len))) {
+            len++;
+        }
+        if (len > 0) {
+            ic.deleteSurroundingText(len, 0);
+        }
+        ic.commitText(word, 1);
+        refreshSuggestions();
     }
 
     private void sendHardwareKey(int keyCode) {
@@ -219,7 +331,7 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
 
         switch (primaryCode) {
             case Keyboard.KEYCODE_DELETE:
-                ic.deleteSurroundingText(1, 0);
+                deleteOne();
                 break;
 
             case Keyboard.KEYCODE_SHIFT:
@@ -271,6 +383,7 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
 
             case 32:
                 ic.commitText(" ", 1);
+                hideSuggestions();
                 break;
 
             default:
@@ -280,6 +393,7 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
                         ch = Character.toUpperCase(ch);
                     }
                     ic.commitText(String.valueOf(ch), 1);
+                    refreshSuggestions();
                 }
                 break;
         }
