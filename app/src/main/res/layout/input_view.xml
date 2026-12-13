@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/keyboard_bg">
+
+    <android.inputmethodservice.KeyboardView
+        android:id="@+id/keyboardView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:keyBackground="@drawable/key_bg"
+        android:keyTextColor="@color/key_text"
+        android:keyTextSize="20sp"
+        android:labelTextSize="18sp"
+        android:shadowColor="@color/key_text_shadow"
+        android:shadowRadius="1" />
+
+    <LinearLayout
+        android:id="@+id/emojiPanel"
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:background="@color/keyboard_bg">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/categoryRow"
+                android:orientation="horizontal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="4dp" />
+        </HorizontalScrollView>
+
+        <GridView
+            android:id="@+id/emojiGrid"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:numColumns="8"
+            android:horizontalSpacing="4dp"
+            android:verticalSpacing="4dp"
+            android:padding="4dp" />
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:padding="4dp">
+
+            <Button
+                android:id="@+id/btnAbc"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:text="@string/abc"
+                android:backgroundTint="@color/key_special"
+                android:textColor="@color/key_text" />
+
+            <Button
+                android:id="@+id/emojiBackspace"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:text="⌫"
+                android:backgroundTint="@color/key_special"
+                android:textColor="@color/key_text" />
+
+            <Button
+                android:id="@+id/emojiSpace"
+                android:layout_width="0dp"
+                android:layout_weight="2"
+                android:layout_height="match_parent"
+                android:text="spasi"
+                android:backgroundTint="@color/key_special"
+                android:textColor="@color/key_text" />
+
+            <Button
+                android:id="@+id/emojiEnter"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:text="⏎"
+                android:backgroundTint="@color/accent"
+                android:textColor="@color/key_text" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,20 @@
+# Built files
+.gradle/
+app/build/
+build/
+captures/
+
+# Local SDK config (machine-specific; do not commit)
+local.properties
+
+# IDE files
+*.iml
+.idea/
+.DS_Store
+
+# Exported APKs live in /apk; raw build outputs stay ignored
+*.apk
+!apk/*.apk
+
+# Logs
+*.log

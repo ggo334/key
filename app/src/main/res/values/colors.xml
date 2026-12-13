@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="key_normal">#3A3B3F</color>
+    <color name="key_special">#25262A</color>
+    <color name="key_text">#FFFFFF</color>
+    <color name="key_text_shadow">#000000</color>
+    <color name="keyboard_bg">#202124</color>
+    <color name="accent">#03A9F4</color>
+</resources>
