@@ -1,20 +1,40 @@
-# Built files
+# Gradle files
 .gradle/
-app/build/
 build/
-captures/
+app/build/
+.kotlin/
 
-# Local SDK config (machine-specific; do not commit)
+# Local configuration file (sdk path, etc)
 local.properties
 
-# IDE files
-*.iml
-.idea/
+# Log/OS Files
+*.log
 .DS_Store
 
-# Exported APKs live in /apk; raw build outputs stay ignored
+# Android Studio generated files and folders
+captures/
+.externalNativeBuild/
+.cxx/
+*.aab
+output-metadata.json
+
+# IntelliJ
+*.iml
+.idea/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Keystore files
+*.jks
+*.keystore
+
+# Google Services (e.g. APIs or Firebase)
+google-services.json
+
+# Android Profiling
+*.hprof
+
+# Raw build APKs are ignored; keep the shipped copy under /apk
 *.apk
 !apk/*.apk
-
-# Logs
-*.log
