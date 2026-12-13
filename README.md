@@ -1,5 +1,7 @@
 # QwertyKeyboard — Android Custom Keyboard (QWERTY + Emoji)
 
+![Build Android APK](https://github.com/ggo334/key/actions/workflows/android-ci.yml/badge.svg)
+
 A simple Android soft keyboard with a **computer-style QWERTY layout**, an **emoji panel**,
 and a number/symbol page. It is a real Android **Input Method (IME)**, so once enabled it can
 be selected as the **default keyboard** system-wide.
