@@ -11,7 +11,7 @@ be selected as the **default keyboard** system-wide.
 - QWERTY rows like a physical keyboard (`q w e r t y u i o p` …)
 - Shift key for uppercase (`⇧`)
 - Number & symbol page (`?123`)
-- Hardware modifier keys on the `?123` page: **Esc**, **Ctrl**, **Alt** (sent as real key events)
+- Hardware modifier keys on the main QWERTY row: **Esc**, **Ctrl**, **Alt** (sent as real key events)
 - Math symbol page (key `∑` on the symbol page): Greek/constants, arithmetic, relations
   (`≠ ≈ ≤ ≥ ∈ ⊆ ⇒ → …`), set theory, logic, brackets and operators
 - Emoji panel with 5 categories: Smileys, Gestures, Animals, Hearts & Symbols, Objects

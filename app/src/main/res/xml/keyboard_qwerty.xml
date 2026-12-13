@@ -43,11 +43,13 @@
     </Row>
 
     <Row>
-        <Key android:codes="-2" android:keyLabel="\?123" android:keyWidth="14%p" android:keyEdgeFlags="left" />
-        <Key android:codes="-100" android:keyLabel="😀" android:keyWidth="12%p" />
-        <Key android:codes="44" android:keyLabel="," android:keyWidth="9%p" />
-        <Key android:codes="32" android:keyLabel="spasi" android:keyWidth="26%p" />
-        <Key android:codes="46" android:keyLabel="." android:keyWidth="9%p" />
-        <Key android:codes="10" android:keyLabel="⏎" android:keyWidth="14%p" android:keyEdgeFlags="right" />
+        <Key android:codes="-2" android:keyLabel="\?123" android:keyWidth="10%p" android:keyEdgeFlags="left" />
+        <Key android:codes="-103" android:keyLabel="Esc" android:keyWidth="9%p" />
+        <Key android:codes="-104" android:keyLabel="Ctrl" android:keyWidth="9%p" />
+        <Key android:codes="-105" android:keyLabel="Alt" android:keyWidth="9%p" />
+        <Key android:codes="32" android:keyLabel="spasi" android:keyWidth="24%p" />
+        <Key android:codes="44" android:keyLabel="," android:keyWidth="8%p" />
+        <Key android:codes="-100" android:keyLabel="😀" android:keyWidth="9%p" />
+        <Key android:codes="10" android:keyLabel="⏎" android:keyWidth="12%p" android:keyEdgeFlags="right" />
     </Row>
 </Keyboard>
