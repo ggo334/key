@@ -6,6 +6,6 @@
     <string name="select_button">2. Jadikan Keyboard Default</string>
     <string name="try_button">Coba Ketik di Sini</string>
     <string name="steps_title">Cara Pakai:</string>
-    <string name="steps_text">1. Tekan tombol \"Aktifkan Keyboard\", lalu nyalakan \"QWERTY Keyboard\" di pengaturan Android.\n2. Tekan tombol \"Jadikan Keyboard Default\", lalu pilih \"QWERTY Keyboard\".\n3. Buka aplikasi apa pun yang ada kolom teks, keyboard ini akan muncul.\n4. Tombol emoji (😀) membuka panel emoji; tombol ?123 membuka angka &amp; simbol; ⇧ untuk huruf kapital.</string>
+    <string name="steps_text">1. Tekan tombol \"Aktifkan Keyboard\", lalu nyalakan \"QWERTY Keyboard\" di pengaturan Android.\n2. Tekan tombol \"Jadikan Keyboard Default\", lalu pilih \"QWERTY Keyboard\".\n3. Buka aplikasi apa pun yang ada kolom teks, keyboard ini akan muncul.\n4. Tombol emoji (😀) membuka panel emoji; ?123 membuka angka &amp; simbol; tombol ∑ di halaman simbol membuka simbol matematika (π ∞ ≠ ≤ ∈ ⇒ …); ⇧ untuk huruf kapital.</string>
     <string name="abc">ABC</string>
 </resources>

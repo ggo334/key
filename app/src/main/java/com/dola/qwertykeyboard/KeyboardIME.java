@@ -29,11 +29,16 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
 
     /** Custom key code for the emoji toggle key. */
     private static final int KEY_EMOJI = -100;
+    /** Custom key code for opening the math-symbol page. */
+    private static final int KEY_MATH = -101;
+    /** Custom key code for returning from math page to the symbol page. */
+    private static final int KEY_TO_SYMBOLS = -102;
 
     private KeyboardView keyboardView;
     private Keyboard qwertyLower;
     private Keyboard qwertyUpper;
     private Keyboard symbols;
+    private Keyboard math;
 
     private View rootView;
     private View emojiPanel;
@@ -43,7 +48,8 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
     private final List<String> emojis = new ArrayList<>();
 
     private boolean isShift = false;
-    private boolean isSymbol = false;
+    /** 0 = QWERTY letters, 1 = digits/symbols, 2 = math symbols. */
+    private int page = 0;
     private boolean emojiOpen = false;
 
     private final List<List<String>> categories = Arrays.asList(
@@ -96,6 +102,7 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
         qwertyLower = new Keyboard(this, R.xml.keyboard_qwerty);
         qwertyUpper = new Keyboard(this, R.xml.keyboard_qwerty_upper);
         symbols = new Keyboard(this, R.xml.keyboard_symbols);
+        math = new Keyboard(this, R.xml.keyboard_math);
         keyboardView.setKeyboard(qwertyLower);
 
         emojiPanel = rootView.findViewById(R.id.emojiPanel);
@@ -208,16 +215,30 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
                 break;
 
             case Keyboard.KEYCODE_SHIFT:
+                if (page != 0) break;
                 isShift = !isShift;
                 keyboardView.setKeyboard(isShift ? qwertyUpper : qwertyLower);
                 break;
 
             case Keyboard.KEYCODE_MODE_CHANGE:
                 closeEmojiPanel();
-                isSymbol = !isSymbol;
-                keyboardView.setKeyboard(isSymbol
+                // Toggle between QWERTY letters and the digits/symbols page.
+                page = (page == 0) ? 1 : 0;
+                keyboardView.setKeyboard(page == 1
                         ? symbols
                         : (isShift ? qwertyUpper : qwertyLower));
+                break;
+
+            case KEY_MATH:
+                closeEmojiPanel();
+                page = 2;
+                keyboardView.setKeyboard(math);
+                break;
+
+            case KEY_TO_SYMBOLS:
+                closeEmojiPanel();
+                page = 1;
+                keyboardView.setKeyboard(symbols);
                 break;
 
             case KEY_EMOJI:
@@ -235,7 +256,7 @@ public class KeyboardIME extends InputMethodService implements KeyboardView.OnKe
             default:
                 if (primaryCode >= 0) {
                     char ch = (char) primaryCode;
-                    if (!isSymbol && isShift) {
+                    if (page == 0 && isShift) {
                         ch = Character.toUpperCase(ch);
                     }
                     ic.commitText(String.valueOf(ch), 1);

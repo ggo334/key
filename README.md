@@ -11,6 +11,8 @@ be selected as the **default keyboard** system-wide.
 - QWERTY rows like a physical keyboard (`q w e r t y u i o p` …)
 - Shift key for uppercase (`⇧`)
 - Number & symbol page (`?123`)
+- Math symbol page (key `∑` on the symbol page): Greek/constants, arithmetic, relations
+  (`≠ ≈ ≤ ≥ ∈ ⊆ ⇒ → …`), set theory, logic, brackets and operators
 - Emoji panel with 5 categories: Smileys, Gestures, Animals, Hearts & Symbols, Objects
 - Backspace, space, enter keys
 - Works in every app that accepts text (messengers, browser, notes, etc.)
@@ -69,7 +71,8 @@ app/src/main/
     │   ├── method.xml           # IME subtype metadata
     │   ├── keyboard_qwerty.xml
     │   ├── keyboard_qwerty_upper.xml
-    │   └── keyboard_symbols.xml
+    │   ├── keyboard_symbols.xml
+    │   └── keyboard_math.xml
     ├── layout/                  # input_view, emoji panel, main screen
     └── values/                  # strings, colors, theme
 ```
